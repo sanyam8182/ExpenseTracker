@@ -3,6 +3,7 @@
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -21,6 +22,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".s04.PermissionLab" android:exported="false" />
+        <activity android:name=".s01.DriveLab" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <receiver
             android:name=".s04.SmsReceiver"

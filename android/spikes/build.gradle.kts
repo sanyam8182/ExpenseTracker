@@ -45,7 +45,11 @@ dependencies {
     implementation("${libs.sqlcipher.android.get()}@aar")
     implementation(libs.bouncycastle)
 
+    // SPIKE-01 and 02: Google authorization; Drive and Sheets are called over plain HTTPS
+    implementation(libs.play.services.auth)
+
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
 }

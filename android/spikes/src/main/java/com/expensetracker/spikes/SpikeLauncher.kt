@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.expensetracker.spikes.s01.DriveLab
 import com.expensetracker.spikes.s04.PermissionLab
 
 data class Spike(val id: String, val jira: String, val question: String)
@@ -38,6 +39,7 @@ class SpikeLauncher : ComponentActivity() {
                         onClick = { context.startActivity(Intent(context, PermissionLab::class.java)) },
                         modifier = Modifier.padding(top = 12.dp),
                     ) { Text("Open SPIKE-04 lab") }
+                    Button(onClick = { context.startActivity(Intent(context, DriveLab::class.java)) }) { Text("Open SPIKE-01 / 02 lab") }
                     Spikes.forEach { spike ->
                         Text(
                             "${spike.id} (${spike.jira})",

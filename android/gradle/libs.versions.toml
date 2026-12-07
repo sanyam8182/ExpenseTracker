@@ -7,6 +7,8 @@ lifecycle = "2.8.5"
 navigation = "2.8.0"
 coreKtx = "1.13.1"
 junit = "4.13.2"
+playServicesAuth = "22.0.0"
+orgJson = "20250517"
 room = "2.8.5"
 sqlcipher = "4.19.1"
 ksp = "2.3.12"
@@ -27,6 +29,8 @@ androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-ru
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 junit = { module = "junit:junit", version.ref = "junit" }
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
+org-json = { module = "org.json:json", version.ref = "orgJson" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
