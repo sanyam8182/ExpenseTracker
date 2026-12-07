@@ -52,6 +52,12 @@ class DriveRulesTest {
     }
 
     @Test
+    fun `parses the details of one picked file`() {
+        val json = """{"id":"a1","name":"ExpenseTracker Shared – Home","mimeType":"$sheet","ownedByMe":false}"""
+        assertEquals(DriveFile("a1", "ExpenseTracker Shared – Home", sheet, false), DriveJson.file(json))
+    }
+
+    @Test
     fun `parses an empty or fileless reply as no files`() {
         assertEquals(emptyList<DriveFile>(), DriveJson.files("""{"files":[]}"""))
         assertEquals(emptyList<DriveFile>(), DriveJson.files("{}"))

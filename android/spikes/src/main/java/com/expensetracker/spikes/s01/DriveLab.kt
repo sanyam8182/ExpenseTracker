@@ -72,10 +72,19 @@ private fun Lab(activity: ComponentActivity) {
         refresh++
     }
 
+    var picking by remember { mutableStateOf(false) }
+
     fun accept(result: AuthorizationResult) {
         token = result.accessToken
         val granted = result.grantedScopes.map { it.substringAfterLast('/') }.sorted()
-        log("authorize", if (result.accessToken != null) "ok granted=$granted" else "no token")
+        if (picking) {
+            picking = false
+            val picked = result.tokenResponseParams?.getString("picked_file_ids")?.split(",")?.filter { it.isNotBlank() }.orEmpty()
+            sheetId = picked.firstOrNull()
+            log("picker", "granted=$granted picked=${picked.size}")
+        } else {
+            log("authorize", if (result.accessToken != null) "ok granted=$granted" else "no token")
+        }
     }
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { activityResult ->
@@ -86,8 +95,7 @@ private fun Lab(activity: ComponentActivity) {
         }
     }
 
-    fun authorize() {
-        val request = AuthorizationRequest.builder().setRequestedScopes(scopeSet.scopes.map { Scope(it) }).build()
+    fun send(request: AuthorizationRequest) {
         Identity.getAuthorizationClient(activity).authorize(request)
             .addOnSuccessListener { result ->
                 val pending = result.pendingIntent
@@ -98,6 +106,26 @@ private fun Lab(activity: ComponentActivity) {
                 }
             }
             .addOnFailureListener { e -> log("authorize", "failed ${(e as? ApiException)?.statusCode ?: e.javaClass.simpleName}") }
+    }
+
+    fun authorize() {
+        picking = false
+        send(AuthorizationRequest.builder().setRequestedScopes(scopeSet.scopes.map { Scope(it) }).build())
+    }
+
+    /** The one-time file picker: drive.file only, and the token must not carry any broader grant made earlier. */
+    fun pick() {
+        picking = true
+        scopeSet = ScopeSet.File
+        send(
+            AuthorizationRequest.builder()
+                .setRequestedScopes(listOf(Scope(Scopes.DRIVE_FILE)))
+                .setOptOutIncludingGrantedScopes(true)
+                .setPrompt(AuthorizationRequest.Prompt.CONSENT)
+                .addResourceParameter(AuthorizationRequest.ResourceParameter.PICKER_OAUTH_TRIGGER, "true")
+                .addResourceParameter(AuthorizationRequest.ResourceParameter.PICKER_MIMETYPES, DriveRules.SHEET_MIME)
+                .build(),
+        )
     }
 
     /** Runs a call off the main thread and logs it. [summary] turns a successful body into a safe short line. */
@@ -185,6 +213,14 @@ private fun Lab(activity: ComponentActivity) {
                     "returned=${files.size} marked-and-not-mine=${found.size}"
                 }
             }) { Text("Find shared") }
+            Button(onClick = { pick() }) { Text("Pick a file") }
+            Button(onClick = {
+                withSheet("check-picked") { id ->
+                    run("check-picked", { it.details(id) }) { body ->
+                        "marked-and-not-mine=${DriveRules.discover(listOf(DriveJson.file(body))).isNotEmpty()}"
+                    }
+                }
+            }) { Text("Check picked") }
         }
 
         Text("Both", style = MaterialTheme.typography.titleMedium)

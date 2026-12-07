@@ -32,6 +32,8 @@ class DriveApi(private val token: String) {
     fun list(query: String): Reply =
         call("GET", "$drive?pageSize=50&fields=${enc("files(id,name,mimeType,ownedByMe)")}&q=${enc(query)}")
 
+    fun details(id: String): Reply = call("GET", "$drive/$id?fields=${enc("id,name,mimeType,ownedByMe")}")
+
     fun sheetTitles(id: String): Reply = call("GET", "$sheets/$id?fields=${enc("sheets.properties.title")}")
 
     fun readRows(id: String): Reply = call("GET", "$sheets/$id/values/events")

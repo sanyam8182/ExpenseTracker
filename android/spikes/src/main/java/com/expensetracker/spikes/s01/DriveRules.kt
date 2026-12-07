@@ -47,11 +47,13 @@ object DriveRules {
 object DriveJson {
     fun files(json: String): List<DriveFile> {
         val array = JSONObject(json).optJSONArray("files") ?: return emptyList()
-        return List(array.length()) { i ->
-            val f = array.getJSONObject(i)
-            DriveFile(f.getString("id"), f.getString("name"), f.optString("mimeType"), f.optBoolean("ownedByMe"))
-        }
+        return List(array.length()) { i -> toFile(array.getJSONObject(i)) }
     }
+
+    fun file(json: String): DriveFile = toFile(JSONObject(json))
+
+    private fun toFile(f: JSONObject) =
+        DriveFile(f.getString("id"), f.getString("name"), f.optString("mimeType"), f.optBoolean("ownedByMe"))
 
     fun permissions(json: String): List<DrivePermission> {
         val array = JSONObject(json).optJSONArray("permissions") ?: return emptyList()
