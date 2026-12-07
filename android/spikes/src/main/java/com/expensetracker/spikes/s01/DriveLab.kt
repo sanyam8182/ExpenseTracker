@@ -138,6 +138,11 @@ private fun Lab(activity: ComponentActivity) {
         }
     }
 
+    fun flow(operation: String, steps: (JoinFlow) -> String) {
+        val current = token ?: return log(operation, "authorize first")
+        scope.launch { log(operation, withContext(Dispatchers.IO) { steps(JoinFlow(DriveApi(current))) }) }
+    }
+
     fun withSheet(operation: String, action: (String) -> Unit) {
         val id = sheetId ?: return log(operation, "no sheet selected: create or list one first")
         action(id)
@@ -242,6 +247,23 @@ private fun Lab(activity: ComponentActivity) {
             Button(onClick = {
                 withSheet("write") { id -> run("write", { it.appendRow(id, "synthetic row ${System.currentTimeMillis()}") }) { "row appended" } }
             }) { Text("Write") }
+        }
+
+        Text("SPIKE-02 (use all three scopes)", style = MaterialTheme.typography.titleMedium)
+        Buttons {
+            Button(onClick = {
+                flow("auto-join") { join ->
+                    val (id, line) = join.autoJoin()
+                    sheetId = id ?: sheetId
+                    line
+                }
+            }) { Text("Auto join") }
+            Button(onClick = { withSheet("leave") { id -> flow("leave") { it.leave(id) } } }) { Text("Leave") }
+        }
+        Buttons {
+            Button(onClick = { withSheet("state") { id -> flow("state") { it.show(id) } } }) { Text("State") }
+            Button(onClick = { withSheet("owner-sync") { id -> flow("owner-sync") { it.ownerSync(id) } } }) { Text("Owner sync") }
+            Button(onClick = { withSheet("remove-member") { id -> flow("remove-member") { it.removeMember(id) } } }) { Text("Remove member") }
         }
 
         Buttons {

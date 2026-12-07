@@ -84,6 +84,17 @@ class DriveRulesTest {
     }
 
     @Test
+    fun `reads sheet values as text and an empty tab as nothing`() {
+        assertEquals(listOf(listOf("joined", "p1"), listOf("x")), DriveJson.values("""{"values":[["joined","p1"],["x"]]}"""))
+        assertEquals(emptyList<List<String>>(), DriveJson.values("""{"range":"events!A1:Z1000"}"""))
+    }
+
+    @Test
+    fun `reads my own account id without asking for an address`() {
+        assertEquals("p1", DriveJson.myId("""{"user":{"permissionId":"p1"}}"""))
+    }
+
+    @Test
     fun `scope sets go from narrowest to widest`() {
         assertEquals(1, ScopeSet.File.scopes.size)
         assertTrue(ScopeSet.entries.zipWithNext().all { (a, b) -> a.scopes.size <= b.scopes.size })

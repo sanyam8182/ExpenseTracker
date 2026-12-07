@@ -63,6 +63,13 @@ object DriveJson {
         }
     }
 
+    fun values(json: String): List<List<String>> {
+        val rows = JSONObject(json).optJSONArray("values") ?: return emptyList()
+        return List(rows.length()) { i -> rows.getJSONArray(i).let { row -> List(row.length()) { row.getString(it) } } }
+    }
+
+    fun myId(json: String): String = JSONObject(json).getJSONObject("user").getString("permissionId")
+
     /** Google's short machine reason, which is safe to log; the long message can contain addresses or ids. */
     fun errorReason(body: String): String? = try {
         val error = JSONObject(body).getJSONObject("error")

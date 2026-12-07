@@ -38,16 +38,21 @@ class DriveApi(private val token: String) {
 
     fun readRows(id: String): Reply = call("GET", "$sheets/$id/values/events")
 
-    fun appendRow(id: String, text: String): Reply = call(
+    fun appendRow(id: String, text: String): Reply = appendCells(id, listOf(text))
+
+    fun appendCells(id: String, cells: List<String>): Reply = call(
         "POST",
         "$sheets/$id/values/events:append?valueInputOption=RAW",
-        JSONObject().put("values", JSONArray().put(JSONArray().put(text))),
+        JSONObject().put("values", JSONArray().put(JSONArray(cells))),
     )
 
-    /** No notification email: the app itself sends nothing (SPIKE-02). */
+    /** The signed-in account's id as it appears in a share list. */
+    fun me(): Reply = call("GET", "https://www.googleapis.com/drive/v3/about?fields=${enc("user(permissionId)")}")
+
+    /** Google sends its usual sharing email (MEM 01); the app sends nothing itself. */
     fun share(id: String, email: String): Reply = call(
         "POST",
-        "$drive/$id/permissions?sendNotificationEmail=false",
+        "$drive/$id/permissions?sendNotificationEmail=true",
         JSONObject().put("type", "user").put("role", "writer").put("emailAddress", email),
     )
 
